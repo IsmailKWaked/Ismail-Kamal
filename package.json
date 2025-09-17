@@ -1,0 +1,31 @@
+{
+  "name": "@capire/bookshop",
+  "version": "2.0.4",
+  "description": "Our primer sample for getting started in a nutshell.",
+  "repository": "https://github.com/capire/bookshop",
+  "files": [
+    "app",
+    "srv",
+    "db",
+    "index.cds"
+  ],
+  "devDependencies": {
+    "@cap-js/sqlite": ">=1"
+  },
+  "dependencies": {
+    "@sap/cds": ">=7",
+    "express": "^4.17.1"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch"
+  },
+  "license": "Apache-2.0",
+  "cds": {
+    "requires": {
+      "[production]": {
+        "auth": "mocked"
+      }
+    }
+  }
+}

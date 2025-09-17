@@ -1,0 +1,49 @@
+const cds = require("@sap/cds");
+
+class CatalogService extends cds.ApplicationService {
+  init() {
+    const { Books } = cds.entities("sap.capire.bookshop");
+    const { ListOfBooks } = this.entities;
+
+    // Add some discount for overstocked books
+    this.after("each", ListOfBooks, (book) => {
+      if (book.stock > 111) book.title += ` -- 11% discount!`;
+    });
+
+    // Reduce stock of ordered books if available stock suffices
+    this.on("submitOrder", async (req) => {
+      let { book: id, quantity } = req.data;
+      let book = await SELECT.from(Books, id, (b) => b.stock);
+      console.log(`inside the catjs file ${book.stock}`);
+      // Validate input data
+      if (!book) return req.error(404, `Book #${id} doesn't exist`);
+      if (quantity < 1)
+        return req.error(400, `quantity has to be 1 or more to make order`);
+      if (quantity > book.stock)
+        return req.error(409, `${quantity} exceeds stock for book #${id}`);
+
+      // Reduce stock in database and return updated stock value
+      await UPDATE(Books, id).with({ stock: (book.stock -= quantity) });
+      console.log(`inside the catjs file ${book.stock}`);
+      return book;
+    });
+
+    // Increase stock of books
+    this.on("addStock", async (req) => {
+      let { book: id, quantity } = req.data;
+      let book = await SELECT.from(Books, id, (b) => b.stock);
+      // Validate input data
+      if (!book) return req.error(404, `Book #${id} doesn't exist`);
+      if (quantity < 1)
+        return req.error(400, `quantity has to be 1 or more to add stock`);
+      // Increase stock in database and return updated stock value
+      await UPDATE(Books, id).with({ stock: (book.stock += quantity) });
+      return book;
+    });
+
+    // Delegate requests to the underlying generic service
+    return super.init();
+  }
+}
+
+module.exports = CatalogService;
